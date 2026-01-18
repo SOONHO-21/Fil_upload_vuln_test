@@ -38,11 +38,11 @@
 ?>
 <script>
     function check_input(){
-        // if(!document.member.current_pass.value) {    // 현재 비밀번호 확인 프론트엔드 로직
-        //     alert("현재 비밀번호를 입력하세요!");
-        //     document.member.current_pass.focus();
-        //     return;
-        // }
+        if(!document.member.current_pass.value) {    // 현재 비밀번호 확인 프론트엔드 로직
+            alert("현재 비밀번호를 입력하세요!");
+            document.member.current_pass.focus();
+            return;
+        }
         if(!document.member.pass.value) {
             alert("비밀번호를 입력하세요!");
             document.member.pass.focus();
@@ -88,7 +88,7 @@
 </head>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
 <body> 
-    <form name="member" action="modify.php?id=<?=$userid?>" method="post" enctype="multipart/form-data">
+    <form name="member" action="modify.php" method="post" enctype="multipart/form-data">
         <div class="board_form">
             <h2>회원 정보 수정</h2>
             <ul class="list-group">
@@ -97,10 +97,10 @@
                     <span><?=$userid?></span>
                 </li>
                 <!--현재 비밀번호 확인 프론트엔드 로직-->
-                <!-- <li class="list-group-item">
+                <li class="list-group-item">
                     <span class="badge bg-secondary">현재 비밀번호</span>
                     <span><input type="password" name="current_pass"></span>
-                </li> -->
+                </li>
                 <li class="list-group-item">
                     <span class="badge bg-secondary">비밀번호</span>
                     <span><input type="password" name="pass"></span>

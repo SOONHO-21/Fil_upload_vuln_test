@@ -24,23 +24,29 @@
     $regist_day = date("Y-m-d (H:i)");
     
     $upload_dir = './data/';    // 첨부파일 저장 디렉토리
+    $blocked_Extensions = ['php', 'jsp', 'asp', 'html']; // 블랙리스트로 차단할 확장자
+    $file = $_FILES['upfile'];
+
+    $fileExtension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));   // 소문자로 파일명 변환 후 확장자 추출
+    $fileName = basename($file['name']);     // 파일 이름 추출
+
     $upfile_name = $_FILES["upfile"]["name"];
     $upfile_tmp_name = $_FILES["upfile"]["tmp_name"];
     $upfile_type = $_FILES["upfile"]["type"];
     $upfile_size = $_FILES["upfile"]["size"];
     $upfile_error = $_FILES["upfile"]["error"];
 
-    if($upfile_name && !$upfile_error)
-    {
-        $file = explode(".", $upfile_name); // .을 기준으로 $upfile_name을 배열 형태로 분리
-        $file_name = $file[0];
-        $file_ext = $file[1];
-
-        $copied_file_name = date("Y_m_d_H_i_s");
-        $copied_file_name .= ".".$file_ext;
-        $uploaded_file = $upload_dir.$copied_file_name;
-
-        if($upfile_size > 10000000) {
+    if($upfile_name && !$upfile_error) {
+        if(in_array($fileExtension, $blocked_Extensions)) {     // 확장자 필터링
+            echo "
+                <script>
+                    alert('허용되지 않는 확장자입니다. 파일 업로드를 차단합니다.');
+                    history.go(-1);
+                </script>
+            ";
+            exit;
+        }
+        else if($upfile_size > 10000000) {  // 파일 용량 필터링
             echo "
                 <script>
                     alert('업로드 파일 크기가 지정된 용량(10MB)을 초과합니다!<br>파일 크기를 체크해주세요!');
@@ -49,19 +55,23 @@
             ";
             exit;
         }
-
-        if(!move_uploaded_file($upfile_tmp_name, $uploaded_file)) {
-            echo"
-                <script>
-                    alert('파일을 지정한 디렉토리에 복사하는데 실패했습니다.');
-                    history.go(-1);
-                </script>
-            ";
-            exit;
+        else {
+            // 확장자가 블랙리스트에 없고, 파일 사이즈가 10MB이하면 업로드 진행
+            $uploaded_file = $upload_dir.$fileName;
+            if(move_uploaded_file($file["tmp_name"], $uploaded_file)) {
+                echo "파일이 성공적으로 업로드되었습니다.";
+            }
+            else {
+                echo"
+                    <script>
+                        alert('파일을 지정한 디렉토리에 복사하는데 실패했습니다.');
+                    </script>
+                ";
+                exit;
+            }
         }
     }
-    else
-    {
+    else {
         $upfile_name      = "";
 		$upfile_type      = "";
 		$copied_file_name = "";

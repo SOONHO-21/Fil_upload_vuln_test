@@ -53,7 +53,7 @@
     <span class="col1">내가 쓴 글</span>
     <br>
     <?php
-        $stmt = $con->prepare("SELECT * FROM board WHERE id=? ORDER BY num DESC");
+        $stmt = $con->prepare("SELECT * FROM board WHERE id = ? ORDER BY num DESC");
         $stmt->bind_param("s", $id);
         $stmt->execute();
         $result = $stmt->get_result();
