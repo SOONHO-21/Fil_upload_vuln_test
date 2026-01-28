@@ -24,11 +24,11 @@
     $regist_day = date("Y-m-d (H:i)");
     
     $upload_dir = './data/';    // 첨부파일 저장 디렉토리
-    $blocked_Extensions = ['php', 'jsp', 'asp', 'html']; // 블랙리스트로 차단할 확장자
+    $blocked_Extensions = ['php', '.php3', '.php4', '.php5', '.php7', '.phps', '.phtml', 'html'];   // 블랙리스트로 차단할 확장자
     $file = $_FILES['upfile'];
 
-    $fileExtension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));   // 소문자로 파일명 변환 후 확장자 추출
     $fileName = basename($file['name']);     // 파일 이름 추출
+    $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));   // 소문자로 파일명 변환 후 확장자 추출
 
     $upfile_name = $_FILES["upfile"]["name"];
     $upfile_tmp_name = $_FILES["upfile"]["tmp_name"];
@@ -57,11 +57,9 @@
         }
         else {
             // 확장자가 블랙리스트에 없고, 파일 사이즈가 10MB이하면 업로드 진행
-            $uploaded_file = $upload_dir.$fileName;
-            if(move_uploaded_file($file["tmp_name"], $uploaded_file)) {
-                echo "파일이 성공적으로 업로드되었습니다.";
-            }
-            else {
+            $copied_file_name = $fileName;
+            $uploaded_file = $upload_dir.$copied_file_name;
+            if(!move_uploaded_file($file["tmp_name"], $uploaded_file)) {
                 echo"
                     <script>
                         alert('파일을 지정한 디렉토리에 복사하는데 실패했습니다.');
@@ -76,7 +74,7 @@
 		$upfile_type      = "";
 		$copied_file_name = "";
     }
-
+    
     include "../include/db_connect.php";
 
     $stmt = $con->prepare("INSERT INTO board (id, name, public_id, subject, content, is_html, regist_day, file_name, file_type, file_copied) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
